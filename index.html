@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>基因序列 0-1 属性极密档案</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background: #f8f8f8;
+            color: #333;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 背景动画 */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .dna-strand {
+            position: absolute;
+            width: 1px;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, #333, transparent);
+            animation: dnaMove 30s linear infinite;
+        }
+
+        .dna-strand:nth-child(2n) {
+            background: linear-gradient(to bottom, transparent, #666, transparent);
+            animation-delay: -15s;
+        }
+
+        @keyframes dnaMove {
+            0% { transform: translateY(-100%); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100%); opacity: 0; }
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 80px 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 标题 */
+        .header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ff4081;
+            margin-bottom: 24px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #666;
+            font-weight: 300;
+            line-height: 1.6;
+        }
+
+        /* 问题卡片 */
+        .question-card {
+            background: #ffffff;
+            border: 1px solid #eaeaea;
+            border-radius: 12px;
+            padding: 48px;
+            margin-bottom: 48px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .question-number {
+            font-size: 0.875rem;
+            color: #999;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            margin-bottom: 36px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        /* 选项 */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .option {
+            background: #fafafa;
+            border: 1px solid #eaeaea;
+            border-radius: 8px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .option:hover {
+            background: #f0f0f0;
+            border-color: #d1d1d1;
+            transform: translateX(4px);
+        }
+
+        .option.selected {
+            background: #fff0f5;
+            border-color: #ff4081;
+        }
+
+        .option-text {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        /* 导航按钮 */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 60px;
+        }
+
+        .btn {
+            padding: 16px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: #ff4081;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #e91e63;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 64, 129, 0.3);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: #333;
+            border: 1px solid #eaeaea;
+        }
+
+        .btn-secondary:hover {
+            background: #f8f8f8;
+            border-color: #d1d1d1;
+            transform: translateY(-2px);
+        }
+
+        /* 结果页面 */
+        .result-container {
+            text-align: center;
+            padding: 64px;
+            background: #ffffff;
+            border: 1px solid #eaeaea;
+            border-radius: 12px;
+            margin-top: 60px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .result-score {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 24px;
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 32px;
+            color: #ff4081;
+        }
+
+        .result-description {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 48px;
+            color: #666;
+        }
+
+        .result-image {
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 48px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* 分享按钮 */
+        .share-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 48px;
+        }
+
+        .share-btn {
+            padding: 12px 24px;
+            border: 1px solid #eaeaea;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .share-btn:hover {
+            background: #f8f8f8;
+            border-color: #d1d1d1;
+            transform: translateY(-2px);
+        }
+
+        /* 加载动画 */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #f8f8f8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loading-text {
+            font-size: 1.2rem;
+            color: #333;
+            animation: loadingGlitch 1s infinite;
+        }
+
+        @keyframes loadingGlitch {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2rem;
+            }
+
+            .question-card {
+                padding: 30px;
+            }
+
+            .question-text {
+                font-size: 1.3rem;
+            }
+
+            .result-score {
+                font-size: 3rem;
+            }
+
+            .result-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景动画 -->
+    <div class="bg-animation">
+        <div class="dna-strand" style="left: 10%;"></div>
+        <div class="dna-strand" style="left: 30%;"></div>
+        <div class="dna-strand" style="left: 50%;"></div>
+        <div class="dna-strand" style="left: 70%;"></div>
+        <div class="dna-strand" style="left: 90%;"></div>
+    </div>
+
+    <!-- 加载动画 -->
+    <div class="loading" id="loading">
+        <div class="loading-text">解码基因序列中...</div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 标题 -->
+        <div class="header">
+            <h1 class="title">基因序列 0-1 属性极密档案</h1>
+            <p class="subtitle">你的专属属性密码，即将揭晓</p>
+        </div>
+
+        <!-- 问题容器 -->
+        <div id="question-container"></div>
+
+        <!-- 导航按钮 -->
+        <div class="nav-buttons">
+            <button class="btn btn-secondary" id="prev-btn" style="display: none;">上一题</button>
+            <button class="btn btn-primary" id="next-btn">下一题</button>
+        </div>
+
+        <!-- 结果容器 -->
+        <div id="result-container" style="display: none;"></div>
+    </div>
+
+    <script>
+        // 测试题目数据
+        const questions = [
+            {
+                id: 1,
+                text: "你收到了一张potent的派对邀请函，主题是\"体育男大风\"，你会穿？",
+                options: [
+                    { text: "紧身运动背心，露出八块腹肌，当全场最亮的菜。", value: 0.95 },
+                    { text: "宽松篮球服，若隐若现的肌肉线条，吸引菜来撩。", value: 0.75 },
+                    { text: "运动短裤配白袜，青春活力，让人想保护。", value: 0.25 },
+                    { text: "全套运动品牌，低调但高级，等待菜主动靠近。", value: 0.6 }
+                ]
+            },
+            {
+                id: 2,
+                text: "在健身房器械区，看到一个天菜正在做深蹲，你的第一反应是：",
+                options: [
+                    { text: "走到他身后，时刻准备着在他力竭时施以援手（顺便贴贴）。", value: 1 },
+                    { text: "走到他面前，调整姿势，确保他抬头就能看到你完美的脚踝。", value: 0 },
+                    { text: "冲过去抢过他的器械，大喊：\"惹，这重量也配叫深蹲？\"", value: 0.4 },
+                    { text: "拿出手机，偷偷拍一张他的背影发给上海meangirl天团群聊。", value: 0.3 }
+                ]
+            },
+            {
+                id: 3,
+                text: "你看到朋友圈有人发了一张肌肉照，你会：",
+                options: [
+                    { text: "评论\"哥哥好帅！\"，然后私聊。", value: 0.2 },
+                    { text: "点赞，不评论，保持神秘感。", value: 0.55 },
+                    { text: "转发给姐妹群聊，问有人吃过吗。", value: 0.3 },
+                    { text: "忽略，觉得他在炫耀。", value: 0.85 }
+                ]
+            },
+            {
+                id: 4,
+                text: "周五晚上，你刚洗完澡，在全身镜前欣赏自己完美的肉体。此时，你最希望镜子里突然出现谁？",
+                options: [
+                    { text: "另一个完美的自己，然后我们背靠背拥抱。", value: 0.9 },
+                    { text: "一个能把你狠狠按在镜子上的野兽。", value: 0.1 },
+                    { text: "那个刚给你发\"在吗\"的名媛，你想当面拆穿他的玻尿酸。", value: 0.45 },
+                    { text: "谁都不重要，重要的是灯光必须是 45 度角打下来。", value: 0.65 }
+                ]
+            },
+            {
+                id: 5,
+                text: "如果这世界上只剩下一种食物，你希望它是：",
+                options: [
+                    { text: "一根硕大、坚硬、需要双手掌握的……法棍。", value: 0.95 },
+                    { text: "一碗温热、浓稠、入口即化的……芝士浓汤。", value: 0.05 },
+                    { text: "一盘精致的马卡龙，每颗都像艺术品。", value: 0.25 },
+                    { text: "一桶炸鸡，要配冰可乐。", value: 0.7 }
+                ]
+            },
+            {
+                id: 6,
+                text: "当你在翻卡上匹配到一个帅哥，他第一条消息是\"你好，能发张照片吗？\"，你会：",
+                options: [
+                    { text: "直接发一张八块腹肌的裸照，配文\"满意吗？\"", value: 0.9 },
+                    { text: "发一张侧颜杀，眼神要忧郁，配文\"看心情\"。", value: 0.2 },
+                    { text: "回复\"你先发\"，然后等待他的照片。", value: 0.5 },
+                    { text: "拉黑他，觉得他太肤浅。", value: 0.8 }
+                ]
+            },
+            {
+                id: 7,
+                text: "你在商场试衣间试衣服，发现隔壁试衣间的人一直在哼歌，而且唱得很难听，你会：",
+                options: [
+                    { text: "敲墙提醒他小声点，语气霸道但温柔。", value: 0.85 },
+                    { text: "比他唱得更大声，用你的天籁之音碾压他。", value: 0.35 },
+                    { text: "默默忍受，等他走了再继续试衣服。", value: 0.15 },
+                    { text: "开门直接说\"宝贝，你这歌选错key了\"。", value: 0.65 }
+                ]
+            },
+            {
+                id: 8,
+                text: "在软件上你的属性是1，看到有1跟你发信息sayhi，你会？",
+                options: [
+                    { text: "直接忽略，只对0感兴趣。", value: 0.95 },
+                    { text: "礼貌回复，看看对方是什么样的人。", value: 0.65 },
+                    { text: "主动约见面，试试双1的感觉。", value: 0.45 },
+                    { text: "拉黑，觉得对方不尊重自己的属性。", value: 0.85 }
+                ]
+            },
+            {
+                id: 9,
+                text: "你在工位上刷软件遇到一个帅哥0.01km，你会：",
+                options: [
+                    { text: "直接发消息，\"好巧，我们在同一个地方！\"", value: 0.8 },
+                    { text: "偷偷观察周围，寻找他的身影。", value: 0.3 },
+                    { text: "发一张工作照，暗示自己的位置。", value: 0.6 },
+                    { text: "忽略，上班时间不谈恋爱。", value: 0.15 }
+                ]
+            },
+            {
+                id: 10,
+                text: "朋友约你去同志酒吧，你会穿：",
+                options: [
+                    { text: "紧身衬衫，纽扣开到第三颗，展示胸肌。", value: 0.9 },
+                    { text: "休闲T恤配牛仔裤，舒适又有型。", value: 0.6 },
+                    { text: "亮色外套，成为全场焦点。", value: 0.75 },
+                    { text: "卫衣配帽子，低调但有质感。", value: 0.25 }
+                ]
+            },
+            {
+                id: 11,
+                text: "你最喜欢的约会地点是：",
+                options: [
+                    { text: "健身房，一起运动更有感觉。", value: 0.9 },
+                    { text: "咖啡店，安静聊天培养感情。", value: 0.35 },
+                    { text: "电影院，黑暗中偷偷牵手。", value: 0.25 },
+                    { text: "酒吧，喝酒聊天更放松。", value: 0.7 }
+                ]
+            },
+            {
+                id: 12,
+                text: "你在纯k唱歌，更喜欢：",
+                options: [
+                    { text: "大唱歌，霸占麦克风，展示歌喉。", value: 0.8 },
+                    { text: "喝酒，和朋友边喝边聊。", value: 0.55 },
+                    { text: "找菜，四处张望寻找心仪对象。", value: 0.35 },
+                    { text: "串包厢，认识新朋友。", value: 0.65 }
+                ]
+            },
+            {
+                id: 13,
+                text: "当你看到一个帅哥在朋友圈发了伤心的内容，你会：",
+                options: [
+                    { text: "私聊他，安慰他，展现温柔一面。", value: 0.25 },
+                    { text: "点赞，留言\"一切都会好起来的\"。", value: 0.55 },
+                    { text: "无视，觉得他太矫情。", value: 0.85 },
+                    { text: "约他出来玩，分散他的注意力。", value: 0.45 }
+                ]
+            },
+            {
+                id: 14,
+                text: "你最喜欢的身体部位是：",
+                options: [
+                    { text: "胸肌，男人的象征。", value: 0.9 },
+                    { text: "腹肌，线条美最性感。", value: 0.85 },
+                    { text: "臀部，曲线诱人。", value: 0.35 },
+                    { text: "手臂，有力量感。", value: 0.75 }
+                ]
+            },
+            {
+                id: 15,
+                text: "当你和喜欢的人第一次约会，你会：",
+                options: [
+                    { text: "主动买单，展现绅士风度。", value: 0.9 },
+                    { text: "AA制，觉得这样更平等。", value: 0.6 },
+                    { text: "让对方买单，测试他的诚意。", value: 0.2 },
+                    { text: "先抢着买单，然后让对方请下次。", value: 0.5 }
+                ]
+            }
+        ];
+
+        // 结果数据
+        const results = [
+            {
+                range: [0, 0.1],
+                title: "黑洞级·终极母仪天下·万物归零",
+                description: "恭喜你，你已经达到了属性的奇点。在你面前，所有的攻都会瞬间丧失斗志，只想安静地躺在你的怀里叫妈妈。你不仅是受，你是孕育万物的圣母，是所有姐妹的终极归宿。淋淋保佑你。"
+            },
+            {
+                range: [0.1, 0.2],
+                title: "世间绝色·易碎感爆棚·琉璃小受",
+                description: "你的存在就是为了唤醒世界最原始的保护欲。你是温室里最名贵的玫瑰，需要小心翼翼地呵护、浇灌。你的每一个皱眉，都足以让那些神攻们心碎一地，恨不得把星星都捧给你。"
+            },
+            {
+                range: [0.2, 0.3],
+                title: "傲娇诱系·致命毒药·在逃名媛",
+                description: "你的眼神里藏着钩子，嘴角挂着蜜糖。你善于利用自己的每一个优势，在不动声色间就已经俘获了猎物的心。你不是在等待被征服，你是在筛选谁有资格征服你。惹，真的好烦哦。"
+            },
+            {
+                range: [0.3, 0.4],
+                title: "病娇美人·反差萌·芳心纵火犯",
+                description: "你看起来柔弱无害，实则内心戏丰富得可以拍一部肥皂剧。你擅长用无辜的眼神迷惑对方，然后在关键时刻反客为主。你是行走的荷尔蒙，走到哪里都是焦点。"
+            },
+            {
+                range: [0.4, 0.5],
+                title: "混沌系·全能型·天菜预备役",
+                description: "你的属性就像天气一样变幻莫测，时而攻气十足，时而软萌可爱。你是圈内的多面手，能适应各种场景和角色。你不是固定的0或1，你是流动的美。"
+            },
+            {
+                range: [0.5, 0.6],
+                title: "量子纠缠·双性磁场·魅力开关",
+                description: "你的属性处于量子叠加态，既可以是攻也可以是受，取决于对方的磁场。你是天生的社交达人，能和任何人都聊得来。你不是中央空调，你是精准定位的暖宝宝。"
+            },
+            {
+                range: [0.6, 0.7],
+                title: "温柔总裁·反差攻·人间理想",
+                description: "你看起来温文尔雅，实则内心强大。你善于用温柔的方式掌控局面，让对方在不知不觉中被你征服。你不是大男子主义，你是懂得尊重的新时代好攻。"
+            },
+            {
+                range: [0.7, 0.8],
+                title: "野性狼狗·荷尔蒙炸弹·行走的春药",
+                description: "你的身上散发着原始的魅力，一举一动都充满了男性荷尔蒙。你喜欢直接表达自己的欲望，不喜欢拐弯抹角。你不是粗鲁，你是直率。"
+            },
+            {
+                range: [0.8, 0.9],
+                title: "高冷禁欲·黑化总裁·强制爱执行者",
+                description: "你的每一个眼神都在签署一项不可逆转的契约。你喜欢掌控局面的感觉，哪怕是嘴角微微的上扬，都藏着让对方心跳加速的阴谋。"
+            },
+            {
+                range: [0.9, 1.0],
+                title: "圣光普照·不可一世·宇宙终极神攻",
+                description: "你的存在就是为了证明重力的意义。在你的磁场里，万物皆可臣服。你不需要寻找，因为你就是终点。你是那道光，不仅照亮了别人，也亮瞎了那些想撞型的姐妹。"
+            }
+        ];
+
+        // 全局变量
+        let currentQuestionIndex = 0;
+        let answers = [];
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 隐藏加载动画
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+                renderQuestion();
+            }, 2000);
+
+            // 绑定按钮事件
+            document.getElementById('next-btn').addEventListener('click', nextQuestion);
+            document.getElementById('prev-btn').addEventListener('click', prevQuestion);
+        });
+
+        // 渲染问题
+        function renderQuestion() {
+            const questionContainer = document.getElementById('question-container');
+            const question = questions[currentQuestionIndex];
+
+            questionContainer.innerHTML = `
+                <div class="question-card">
+                    <div class="question-number">问题 ${question.id}/15</div>
+                    <div class="question-text">${question.text}</div>
+                    <div class="options">
+                        ${question.options.map((option, index) => `
+                            <div class="option ${answers[currentQuestionIndex] === index ? 'selected' : ''}" data-index="${index}">
+                                <div class="option-text">${option.text}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // 绑定选项点击事件
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const index = parseInt(this.dataset.index);
+                    answers[currentQuestionIndex] = index;
+                    document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+
+            // 更新导航按钮
+            updateNavigationButtons();
+        }
+
+        // 更新导航按钮
+        function updateNavigationButtons() {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+
+            if (currentQuestionIndex === 0) {
+                prevBtn.style.display = 'none';
+            } else {
+                prevBtn.style.display = 'block';
+            }
+
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.textContent = '查看结果';
+            } else {
+                nextBtn.textContent = '下一题';
+            }
+        }
+
+        // 下一题
+        function nextQuestion() {
+            // 检查是否选择了答案
+            if (answers[currentQuestionIndex] === undefined) {
+                alert('请选择一个答案');
+                return;
+            }
+
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                calculateResult();
+            }
+        }
+
+        // 上一题
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        // 计算结果
+        function calculateResult() {
+            let totalValue = 0;
+            answers.forEach((index, qIndex) => {
+                totalValue += questions[qIndex].options[index].value;
+            });
+
+            const score = (totalValue / questions.length).toFixed(2);
+            const result = results.find(r => score >= r.range[0] && score < r.range[1]);
+
+            // 增加完成测试人数
+            let completedCount = localStorage.getItem('completedCount') || 0;
+            completedCount = parseInt(completedCount) + 1;
+            localStorage.setItem('completedCount', completedCount);
+
+            // 渲染结果
+            renderResult(score, result, completedCount);
+        }
+
+        // 渲染结果
+        function renderResult(score, result, completedCount) {
+            const questionContainer = document.getElementById('question-container');
+            const resultContainer = document.getElementById('result-container');
+            const navButtons = document.querySelector('.nav-buttons');
+
+            questionContainer.style.display = 'none';
+            navButtons.style.display = 'none';
+            resultContainer.style.display = 'block';
+
+            resultContainer.innerHTML = `
+                <div class="result-container">
+                    <div class="result-image">⚡</div>
+                    <div class="result-score">${score}</div>
+                    <div class="result-title">${result.title}</div>
+                    <div class="result-description">${result.description}</div>
+                    <div class="completed-count" style="margin: 24px 0; font-size: 0.875rem; color: #999; text-align: center;">
+                        已有 <span style="color: #ff4081; font-weight: 600;">${completedCount}</span> 人完成测试
+                    </div>
+                    <div class="share-buttons">
+                        <button class="share-btn" onclick="shareResult()">分享结果</button>
+                        <button class="share-btn" onclick="restartTest()">重新测试</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 分享结果
+        function shareResult() {
+            alert('分享功能已启动，复制链接发给你的姐妹们吧！');
+        }
+
+        // 重新测试
+        function restartTest() {
+            currentQuestionIndex = 0;
+            answers = [];
+            document.getElementById('question-container').style.display = 'block';
+            document.querySelector('.nav-buttons').style.display = 'flex';
+            document.getElementById('result-container').style.display = 'none';
+            renderQuestion();
+        }
+    </script>
+    <footer style="text-align: center; padding: 40px 0; font-size: 0.875rem; color: #999;">
+        <p>由宇宙纯1乔南制作</p>
+    </footer>
+</body>
+</html>
